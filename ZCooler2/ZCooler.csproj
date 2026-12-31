@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup>
+  <OutputType>WinExe</OutputType>
+  <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+  <UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms>
+  <Nullable>enable</Nullable><ImplicitUsings>disable</ImplicitUsings>
+  <Version>2.0.0</Version><RuntimeIdentifier>win-x64</RuntimeIdentifier>
+  <ApplicationManifest>app.manifest</ApplicationManifest>
+  <ApplicationIcon>Assets/app128.ico</ApplicationIcon>
+ </PropertyGroup>
+ <ItemGroup>
+  <Resource Include="Assets/Wordmark.png;Assets/app128.ico" />
+  <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
+  <PackageReference Include="System.IO.Ports" Version="10.0.3" />
+ </ItemGroup>
+</Project>

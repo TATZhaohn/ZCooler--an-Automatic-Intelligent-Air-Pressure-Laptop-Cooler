@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../ZCooler2/Models.cs" />
+    <Compile Include="../ZCooler2/Core/Protocol.cs" />
+    <Compile Include="../ZCooler2/Core/Thermal.cs" />
+    <Compile Include="../ZCooler2/Core/SampleSchedule.cs" />
+    <Compile Include="../ZCooler2/Profiles/Store.cs" />
+    <Compile Include="../ZCooler2/Profiles/Scenes.cs" />
+    <Compile Include="../ZCooler2/Link/StatusFrames.cs" />
+  </ItemGroup>
+</Project>

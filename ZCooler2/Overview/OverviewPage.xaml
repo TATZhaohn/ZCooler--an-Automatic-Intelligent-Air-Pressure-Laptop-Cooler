@@ -1,0 +1,87 @@
+<UserControl x:Class="ZCooler.OverviewPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:ZCooler" Foreground="{DynamicResource Text}">
+    <UserControl.Resources>
+        <Style x:Key="Detail" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="Reading" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="FontSize" Value="32"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,3,0,2"/>
+        </Style>
+    </UserControl.Resources>
+    <Grid Margin="0,0,0,10">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <UniformGrid Rows="1" Columns="3">
+            <Border Style="{DynamicResource PanelCard}" Padding="18,12" Margin="0,0,8,0">
+                <StackPanel>
+                    <TextBlock FontWeight="SemiBold"><Run Foreground="#458FF8">●</Run>　CPU</TextBlock>
+                    <TextBlock x:Name="CpuTemp" Style="{StaticResource Reading}"/>
+                    <TextBlock x:Name="CpuPower"/>
+                    <TextBlock x:Name="CpuPeak" Margin="0,8,0,0" Style="{StaticResource Detail}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{DynamicResource PanelCard}" Padding="18,12" Margin="4,0,4,0">
+                <StackPanel>
+                    <TextBlock FontWeight="SemiBold"><Run Foreground="#E98C41">●</Run>　GPU</TextBlock>
+                    <TextBlock x:Name="GpuTemp" Style="{StaticResource Reading}"/>
+                    <TextBlock x:Name="GpuPower"/>
+                    <TextBlock x:Name="GpuPeak" Margin="0,8,0,0" Style="{StaticResource Detail}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{DynamicResource PanelCard}" Padding="18,12" Margin="8,0,0,0">
+                <StackPanel>
+                    <TextBlock FontWeight="SemiBold" Text="控制温度"/>
+                    <TextBlock x:Name="ControlTemp" Style="{StaticResource Reading}" Foreground="{DynamicResource Accent}"/>
+                    <TextBlock x:Name="ControlSource" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="PwmValue" Margin="0,8,0,0" Style="{StaticResource Detail}" ToolTip="按当前配置计算的目标占空比，不是风扇实测转速。"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+        <Border Grid.Row="1" Style="{DynamicResource PanelCard}" Padding="18,12" Margin="0,12,0,0">
+            <StackPanel>
+                <DockPanel>
+                    <Button x:Name="PowerSwitch" DockPanel.Dock="Right" Click="PowerClick"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock FontWeight="SemiBold" FontSize="16" Text="风扇模式"/>
+                        <TextBlock x:Name="Status" Style="{StaticResource Detail}" Margin="0,3,8,0"/>
+                    </StackPanel>
+                </DockPanel>
+                <UniformGrid x:Name="Modes" Rows="1" Margin="-3,8,-3,0" Button.Click="ModeClick">
+                    <Button Content="自动" Margin="3,0"/><Button Content="安静" Margin="3,0"/>
+                    <Button Content="性能" Margin="3,0"/><Button Content="狂暴" Margin="3,0"/>
+                    <Button Content="关闭风扇" Margin="3,0"/>
+                </UniformGrid>
+            </StackPanel>
+        </Border>
+        <Border Grid.Row="2" Style="{DynamicResource PanelCard}" Padding="18,12" Margin="0,12,0,0">
+            <Grid>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="导出 CSV" Click="Export" ToolTip="导出所选时段的温度及功耗数据"/>
+                    <ComboBox DockPanel.Dock="Right" x:Name="Range" Width="134" Margin="0,0,8,0" SelectedIndex="1" SelectionChanged="SelectTrend">
+                        <ComboBoxItem Content="最近 1 分钟"/><ComboBoxItem Content="最近 5 分钟"/>
+                        <ComboBoxItem Content="最近 15 分钟"/><ComboBoxItem Content="最近 30 分钟"/>
+                    </ComboBox>
+                    <ComboBox DockPanel.Dock="Right" x:Name="Metric" Width="100" Margin="0,0,8,0" SelectedIndex="0" SelectionChanged="SelectTrend">
+                        <ComboBoxItem Content="温度"/><ComboBoxItem Content="功耗"/>
+                    </ComboBox>
+                    <TextBlock VerticalAlignment="Center" FontSize="16" FontWeight="SemiBold" Text="实时趋势"/>
+                </DockPanel>
+                <TextBlock Grid.Row="1" x:Name="Hover" Style="{StaticResource Detail}" Margin="0,8,0,0"/>
+                <local:TrendPlot Grid.Row="2" x:Name="Plot" MinHeight="130" Margin="0,4,0,4"/>
+                <DockPanel Grid.Row="3">
+                    <Button DockPanel.Dock="Right" Content="重置峰值" Click="ResetClick" ToolTip="重置顶部峰值，不清空历史曲线"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="CpuStats" Style="{StaticResource Detail}"/>
+                        <TextBlock x:Name="GpuStats" Style="{StaticResource Detail}" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </DockPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

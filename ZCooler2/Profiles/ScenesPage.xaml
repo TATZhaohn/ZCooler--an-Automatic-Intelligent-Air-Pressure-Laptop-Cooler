@@ -1,0 +1,54 @@
+<UserControl x:Class="ZCooler.ScenesPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel>
+    <Border Style="{DynamicResource PanelCard}">
+      <StackPanel>
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <Button Content="导入" Click="ImportLibrary" ToolTip="从 JSON 替换场景和规则，不改变本机设置"/>
+            <Button Margin="8,0,0,0" Content="导出场景库" Click="ExportLibrary"/>
+          </StackPanel>
+          <StackPanel>
+            <TextBlock Text="我的场景" Style="{DynamicResource Heading}"/>
+            <TextBlock Margin="0,6,0,0" x:Name="Summary" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+          </StackPanel>
+        </DockPanel>
+        <StackPanel x:Name="ProfilesList" Margin="0,8,0,14"/>
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="复制当前场景" Margin="8,0,0,0" Click="Duplicate"/>
+          <Button DockPanel.Dock="Right" Content="新建" Margin="8,0,0,0" Click="Create"/>
+          <TextBlock DockPanel.Dock="Left" Text="场景名称" Margin="0,0,12,0" VerticalAlignment="Center"/>
+          <TextBox x:Name="NewName" MaxLength="32" ToolTip="输入名称后新建、复制或为已有场景改名"/>
+        </DockPanel>
+        <TextBlock Text="在此输入新名称后可新建、复制或改名。应用场景后，在风扇和灯光页调整对应参数。" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+      </StackPanel>
+    </Border>
+    <Border Style="{DynamicResource PanelCard}" Margin="0,14,0,0">
+      <StackPanel>
+        <DockPanel>
+          <CheckBox x:Name="Auto" DockPanel.Dock="Right" Content="自动切换" Click="ToggleAuto" VerticalAlignment="Center"/>
+          <Button x:Name="Resume" DockPanel.Dock="Right" Content="恢复自动切换" Margin="0,0,16,0" Click="ResumeAuto"/>
+          <TextBlock Text="自动规则" Style="{DynamicResource Heading}" VerticalAlignment="Center"/>
+        </DockPanel>
+        <TextBlock Text="优先级数字越大越先匹配，同级按添加顺序。没有匹配项时返回手动场景；手动操作会暂停规则。" Foreground="{DynamicResource Muted}" Margin="0,8,0,12" TextWrapping="Wrap"/>
+        <StackPanel x:Name="RulesList"/>
+        <Grid Margin="0,10,0,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="114"/><ColumnDefinition Width="1.4*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="86"/><ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <TextBlock Text="触发类型" Foreground="{DynamicResource Muted}"/>
+          <TextBlock Grid.Column="1" Text="匹配条件" Foreground="{DynamicResource Muted}"/>
+          <TextBlock Grid.Column="2" Text="应用场景" Foreground="{DynamicResource Muted}"/>
+          <TextBlock Grid.Column="3" Text="优先级" Foreground="{DynamicResource Muted}"/>
+          <ComboBox x:Name="Kind" Grid.Row="1" Margin="0,6,8,0" SelectionChanged="KindChanged"/>
+          <TextBox Grid.Row="1" Grid.Column="1" x:Name="Condition" MaxLength="255" Margin="0,6,8,0"/>
+          <ComboBox Grid.Row="1" Grid.Column="1" x:Name="Power" Margin="0,6,8,0"/>
+          <ComboBox Grid.Row="1" Grid.Column="2" x:Name="Target" Margin="0,6,8,0"/>
+          <TextBox Grid.Row="1" Grid.Column="3" x:Name="Priority" MaxLength="3" Text="10" Margin="0,6,8,0"/>
+          <Button Grid.Row="1" Grid.Column="4" Style="{DynamicResource Primary}" Content="添加规则" Margin="0,6,0,0" Click="AddRule"/>
+        </Grid>
+        <TextBlock x:Name="Hint" Foreground="{DynamicResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,76 @@
+<UserControl x:Class="ZCooler.DevicePage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <StackPanel>
+  <Border Style="{StaticResource PanelCard}">
+   <StackPanel>
+    <DockPanel>
+     <Button x:Name="Stop" DockPanel.Dock="Right" VerticalAlignment="Center" Click="Disconnect" Content="断开 / 停止重试"/>
+     <Border DockPanel.Dock="Left" Background="{DynamicResource Soft}" Width="54" Height="54" CornerRadius="16" Margin="0,0,16,0">
+      <TextBlock Text="&#xE702;" FontSize="25" Foreground="{DynamicResource Accent}" FontFamily="Segoe MDL2 Assets" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     </Border>
+     <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
+      <TextBlock x:Name="Target" Style="{StaticResource Heading}" TextTrimming="CharacterEllipsis"/>
+      <TextBlock x:Name="State" Foreground="{DynamicResource Muted}" Margin="0,5,0,0" TextWrapping="Wrap"/>
+     </StackPanel>
+    </DockPanel>
+    <Border Height="1" Background="{DynamicResource BorderColor}" Margin="0,18"/>
+    <Grid>
+     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+     <StackPanel>
+      <CheckBox x:Name="Automatic" Content="自动连接" Click="SetAuto"/>
+      <TextBlock Margin="0,6,10,0" TextWrapping="Wrap" Text="启动时连接上次的设备，意外断开后重试。" Foreground="{DynamicResource Muted}" FontSize="12"/>
+     </StackPanel>
+     <StackPanel Grid.Column="1">
+      <CheckBox x:Name="Sync" Content="同步总开关" Click="SetSync"/>
+      <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Text="连接时打开散热器，断开时关闭。" Foreground="{DynamicResource Muted}" FontSize="12"/>
+     </StackPanel>
+    </Grid>
+   </StackPanel>
+  </Border>
+  <Border Style="{StaticResource PanelCard}" Margin="0,14,0,0">
+   <StackPanel>
+    <DockPanel>
+     <Button x:Name="Search" Content="搜索设备" DockPanel.Dock="Right" Click="Scan"/>
+     <TextBlock x:Name="Title" Style="{StaticResource Heading}" VerticalAlignment="Center"/>
+    </DockPanel>
+    <TextBlock x:Name="Hint" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,8,0,14"/>
+    <ListBox x:Name="Choices" Background="Transparent" BorderThickness="0" MaxHeight="300" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="Selection">
+     <ListBox.ItemContainerStyle>
+      <Style TargetType="ListBoxItem">
+       <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+        <Border x:Name="Shell" CornerRadius="10" BorderThickness="1" BorderBrush="{DynamicResource BorderColor}" Background="{DynamicResource Bg}" Padding="15,12" Margin="0,2,4,4"><ContentPresenter/></Border>
+        <ControlTemplate.Triggers>
+         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Shell" Property="Background" Value="{DynamicResource Soft}"/></Trigger>
+         <Trigger Property="IsSelected" Value="True"><Setter TargetName="Shell" Property="Background" Value="{DynamicResource Soft}"/><Setter TargetName="Shell" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+        </ControlTemplate.Triggers>
+       </ControlTemplate></Setter.Value></Setter>
+      </Style>
+     </ListBox.ItemContainerStyle>
+     <ListBox.ItemTemplate><DataTemplate>
+      <DockPanel>
+       <TextBlock DockPanel.Dock="Right" Text="{Binding Badge}" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+       <TextBlock DockPanel.Dock="Right" Text="{Binding Id}" Foreground="{DynamicResource Muted}" FontFamily="Consolas" VerticalAlignment="Center" Margin="10,0"/>
+       <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Text}" VerticalAlignment="Center"/>
+      </DockPanel>
+     </DataTemplate></ListBox.ItemTemplate>
+    </ListBox>
+    <DockPanel Margin="0,14,0,0">
+     <Button x:Name="Join" DockPanel.Dock="Right" Style="{StaticResource Primary}" Click="Connect" Content="连接" MinWidth="104"/>
+     <StackPanel x:Name="Editing" Orientation="Horizontal">
+      <TextBox x:Name="Alias" MaxLength="32" Width="160" VerticalContentAlignment="Center" ToolTip="设备备注（仅保存在本机）"/>
+      <Button x:Name="Rename" Click="SaveName" Margin="8,0" Content="保存备注"/>
+      <Button x:Name="Forget" Click="Remove" Content="忘记设备"/>
+     </StackPanel>
+    </DockPanel>
+   </StackPanel>
+  </Border>
+  <Border Style="{StaticResource PanelCard}" Margin="0,14,0,0">
+   <Expander Foreground="{DynamicResource Text}" Header="高级连接选项">
+    <StackPanel Margin="6,14,0,0">
+     <CheckBox x:Name="Compat" Content="使用虚拟串口（COM）兼容模式" Click="SwitchMode"/>
+     <TextBlock Margin="0,6,0,0" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Text="仅当原生蓝牙直连不可用时启用。两种模式不能同时连接；切换前请断开设备。"/>
+    </StackPanel>
+   </Expander>
+  </Border>
+ </StackPanel>
+</UserControl>

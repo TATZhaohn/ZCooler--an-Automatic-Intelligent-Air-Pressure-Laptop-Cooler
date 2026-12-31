@@ -1,0 +1,62 @@
+<UserControl x:Class="ZCooler.SettingsPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <StackPanel>
+  <Border Style="{StaticResource PanelCard}">
+   <DockPanel>
+    <ComboBox x:Name="Appearance" Width="180" DockPanel.Dock="Right" VerticalAlignment="Center">
+     <ComboBoxItem Content="深色"/><ComboBoxItem Content="浅色"/><ComboBoxItem Content="跟随系统"/>
+    </ComboBox>
+    <StackPanel>
+     <TextBlock Style="{StaticResource Heading}" Text="外观"/>
+     <TextBlock Text="选择控制中心的主题" Foreground="{DynamicResource Muted}" Margin="0,5,0,0"/>
+    </StackPanel>
+   </DockPanel>
+  </Border>
+  <Border Style="{StaticResource PanelCard}" Margin="0,14,0,0">
+   <StackPanel>
+    <TextBlock Style="{StaticResource Heading}" Text="启动与后台运行"/>
+    <UniformGrid Columns="2" Margin="0,10,0,0">
+     <CheckBox x:Name="Startup" Margin="0,9" Content="登录 Windows 时启动"/>
+     <CheckBox x:Name="HiddenStart" Margin="0,9" Content="启动时最小化到托盘"/>
+     <CheckBox x:Name="Tray" Margin="0,9" Content="关闭窗口时保留托盘运行"/>
+     <CheckBox x:Name="Alerts" Margin="0,9" Content="启用状态与异常通知"/>
+    </UniformGrid>
+    <DockPanel Margin="0,8,0,0">
+     <ComboBox x:Name="Interval" Width="180" DockPanel.Dock="Right" VerticalAlignment="Center">
+      <ComboBoxItem Content="1 秒"/><ComboBoxItem Content="1.5 秒"/><ComboBoxItem Content="2 秒（默认）"/><ComboBoxItem Content="2.5 秒"/><ComboBoxItem Content="3 秒"/>
+     </ComboBox>
+     <StackPanel><TextBlock Text="CPU / GPU 采集间隔" FontWeight="SemiBold"/>
+      <TextBlock Foreground="{DynamicResource Muted}" Text="已连接、窗口显示或悬停托盘时按此间隔采集；其余时间每 15 秒采集。" Margin="0,3,0,0"/>
+     </StackPanel>
+    </DockPanel>
+   </StackPanel>
+  </Border>
+  <Border Style="{StaticResource PanelCard}" Margin="0,14,0,0">
+   <StackPanel>
+    <TextBlock Style="{StaticResource Heading}" Text="全局快捷键"/>
+    <TextBlock Margin="0,6,0,16" Foreground="{DynamicResource Muted}" Text="输入组合键名称，例如 Ctrl+Alt+F。留空即禁用；请避开系统和其他程序已占用的组合。" TextWrapping="Wrap"/>
+    <UniformGrid Columns="3">
+     <StackPanel Margin="0,0,10,0"><TextBlock Text="循环风扇模式"/><TextBox x:Name="FanKey" Margin="0,8,0,0" MaxLength="48"/></StackPanel>
+     <StackPanel Margin="5,0,5,0"><TextBlock Text="切换总开关"/><TextBox x:Name="PowerKey" Margin="0,8,0,0" MaxLength="48"/></StackPanel>
+     <StackPanel Margin="10,0,0,0"><TextBlock Text="循环灯光模式"/><TextBox x:Name="LightKey" Margin="0,8,0,0" MaxLength="48"/></StackPanel>
+    </UniformGrid>
+   </StackPanel>
+  </Border>
+  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,18">
+   <Button Content="撤销更改" Click="Undo" Margin="0,0,10,0"/>
+   <Button Content="应用设置" Style="{StaticResource Primary}" Click="Apply"/>
+  </StackPanel>
+  <Border Style="{StaticResource PanelCard}" Padding="20,12">
+   <DockPanel>
+    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+     <Button Content="GitHub 项目 ↗" Tag="https://github.com/TATZhaohn/ZCooler--an-Automatic-Intelligent-Air-Pressure-Laptop-Cooler" Click="OpenLink"/>
+     <Button Content="作者 GitHub ↗" Margin="8,0" Tag="https://github.com/TATZhaohn" Click="OpenLink"/>
+     <Button Content="作者 B 站 ↗" Tag="https://space.bilibili.com/324056528?spm_id_from=333.1007.0.0" Click="OpenLink"/>
+    </StackPanel>
+    <StackPanel>
+     <TextBlock Style="{StaticResource Heading}" Text="关于 ZCooler"/>
+     <TextBlock Margin="0,4,0,0" Foreground="{DynamicResource Muted}" Text="作者：TAT趙   ·   2.0   ·   Windows x64"/>
+    </StackPanel>
+   </DockPanel>
+  </Border>
+ </StackPanel>
+</UserControl>

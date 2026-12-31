@@ -1,0 +1,53 @@
+<UserControl x:Class="ZCooler.LightPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <StackPanel>
+  <Border Style="{DynamicResource PanelCard}" Padding="20,14">
+   <StackPanel>
+    <DockPanel>
+     <Button x:Name="ApplyButton" Content="应用灯光" Style="{DynamicResource Primary}" DockPanel.Dock="Right" Click="ApplyClick"/>
+     <Button Content="撤销" DockPanel.Dock="Right" Click="Undo" Margin="0,0,8,0"/>
+     <TextBlock Text="灯光模式" Style="{DynamicResource Heading}" VerticalAlignment="Center"/>
+    </DockPanel>
+    <UniformGrid x:Name="Options" Rows="1" Margin="-4,12,-4,10" Button.Click="ChooseMode">
+     <Button Margin="4,0" Content="RGB 循环"/><Button Margin="4,0" Content="RGB 流水"/><Button Margin="4,0" Content="温度颜色"/><Button Margin="4,0" Content="单色常亮"/><Button Margin="4,0" Content="灯光关闭"/>
+    </UniformGrid>
+    <Border Background="{DynamicResource Soft}" CornerRadius="10" Padding="16,13"><UniformGrid x:Name="Strip" Rows="1"/></Border>
+    <TextBlock x:Name="Caption" Margin="0,6,0,0" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+   </StackPanel>
+  </Border>
+  <Border Style="{DynamicResource PanelCard}" Margin="0,12,0,0" Padding="20,14">
+   <StackPanel>
+    <DockPanel>
+     <Button x:Name="Star" Click="ToggleFavorite" DockPanel.Dock="Right"/>
+     <TextBlock Text="单色调色盘" VerticalAlignment="Center" Style="{DynamicResource Heading}"/>
+    </DockPanel>
+    <Grid Margin="0,10,0,8">
+     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="302"/></Grid.ColumnDefinitions>
+     <StackPanel Margin="0,0,20,0">
+      <Grid x:Name="Palette" Height="130" Cursor="Cross" MouseLeftButtonDown="Pick" MouseLeftButtonUp="Release" MouseMove="Drag" SizeChanged="Resize">
+       <Rectangle><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="White" Offset="0"/><GradientStop Color="#00FFFFFF" Offset="1"/></LinearGradientBrush></Rectangle.Fill></Rectangle>
+       <Rectangle><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#00000000" Offset="0"/><GradientStop Color="Black" Offset="1"/></LinearGradientBrush></Rectangle.Fill></Rectangle>
+       <Canvas IsHitTestVisible="False"><Ellipse x:Name="Marker" Width="14" Height="14" Stroke="White" StrokeThickness="2" Fill="Transparent"><Ellipse.Effect><DropShadowEffect BlurRadius="3" ShadowDepth="0"/></Ellipse.Effect></Ellipse></Canvas>
+      </Grid>
+      <Grid Margin="0,12,0,0">
+       <Rectangle Height="10" RadiusX="4" RadiusY="4" Margin="5,0"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Offset="0" Color="Red"/><GradientStop Offset="0.16667" Color="Yellow"/><GradientStop Offset="0.33333" Color="Lime"/><GradientStop Offset="0.5" Color="Cyan"/><GradientStop Offset="0.66667" Color="Blue"/><GradientStop Offset="0.83333" Color="Magenta"/><GradientStop Offset="1" Color="Red"/></LinearGradientBrush></Rectangle.Fill></Rectangle>
+       <Slider x:Name="Hue" ToolTip="色相" Minimum="0" Maximum="360" IsMoveToPointEnabled="True" ValueChanged="HueChanged"/>
+      </Grid>
+     </StackPanel>
+     <StackPanel Grid.Column="1">
+      <Border x:Name="Swatch" Height="38" CornerRadius="8" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1"/>
+      <DockPanel Margin="0,10,0,8"><TextBlock Text="HEX" Width="48" VerticalAlignment="Center"/><TextBox x:Name="Hex" MaxLength="7" TextChanged="HexChanged"/></DockPanel>
+      <UniformGrid Rows="1">
+       <DockPanel Margin="0,0,8,0"><TextBlock Text="R" Width="20" VerticalAlignment="Center"/><TextBox x:Name="Red" MaxLength="3" TextChanged="RgbChanged"/></DockPanel>
+       <DockPanel Margin="0,0,8,0"><TextBlock Text="G" Width="20" VerticalAlignment="Center"/><TextBox x:Name="Green" MaxLength="3" TextChanged="RgbChanged"/></DockPanel>
+       <DockPanel><TextBlock Text="B" Width="20" VerticalAlignment="Center"/><TextBox x:Name="Blue" MaxLength="3" TextChanged="RgbChanged"/></DockPanel>
+      </UniformGrid>
+      <TextBlock x:Name="Hint" Margin="0,8,0,0" FontSize="12" Foreground="{DynamicResource Muted}"/>
+     </StackPanel>
+    </Grid>
+    <DockPanel><TextBlock Width="84" VerticalAlignment="Center" Text="常用"/><WrapPanel x:Name="Presets"/></DockPanel>
+    <DockPanel Margin="0,6,0,0"><TextBlock Width="84" VerticalAlignment="Center" Text="收藏"/><WrapPanel x:Name="Favorites"/></DockPanel>
+    <DockPanel Margin="0,6,0,0"><TextBlock Width="84" VerticalAlignment="Center" Text="最近使用"/><WrapPanel x:Name="Recent"/></DockPanel>
+   </StackPanel>
+  </Border>
+ </StackPanel>
+</UserControl>
