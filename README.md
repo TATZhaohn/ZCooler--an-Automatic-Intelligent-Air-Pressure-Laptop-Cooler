@@ -2,7 +2,7 @@
 
 能够自动运行的智能笔记本风压式散热器，基于 ESP32 设计，通过经典蓝牙 SPP 与电脑通信，自动调节风扇转速与 RGB 灯效。本仓库开源电脑端控制软件与单片机程序，PCB 设计见 [嘉立创开源平台](https://oshwhub.com/tatzhao/bi-ji-ben-san-re-qi-2-0)，机械建模见 [Bamboo Lab MakerWorld](https://makerworld.com/zh/models/1800144-zcooler-zhi-neng-bi-ji-ben-feng-ya-shi-san-re-qi-2)，效果展示见 [B 站视频](https://www.bilibili.com/video/BV1M9aZz5Eke/)。
 
-## ZCooler 2.0 · Windows 控制中心（试用版）
+## ZCooler 2.0 · Windows 控制中心
 
 ![设备概览](docs/screenshots/overview.png)
 
@@ -14,12 +14,10 @@
 
 2.0 重写了 Windows 控制端（WPF / .NET 10），新增原生 RFCOMM / COM 双传输、最高温控、阶梯 PWM 曲线、灯光颜色预览、场景规则、托盘与快捷键、运行诊断及导出。**原版 ESP32 V1.1 不需要刷机，协议不变。**
 
-适用 Windows 10 2004（19041）及更新版本，建议 Windows 11。Standalone 内含 .NET 10；Lite 需另装 .NET 10 Desktop Runtime x64。完整解压至固定目录再运行 ZCooler.exe，不要单独拷贝 EXE。程序未签名，不会自行安装服务或修改固件。
+适用 Windows 10 2004（19041）及更新版本，建议 Windows 11。发布包提供 Lite 轻量版，需另装 .NET 10 Desktop Runtime x64；源码在仓库 `ZCooler2/`、`ZCoolerTests/`。完整解压至固定目录再运行 ZCooler.exe，不要单独拷贝 EXE。程序未签名，不会自行安装服务或修改固件。
 
 发布包见 [Releases](https://github.com/TATZhaohn/ZCooler--an-Automatic-Intelligent-Air-Pressure-Laptop-Cooler/releases/tag/ZCooler-V2.0)：
 - `ZCooler-2.0-Hover-Lite.zip`：轻量版，需装 .NET 10 Desktop Runtime x64
-- `ZCooler-2.0-Hover-Standalone.zip`：独立版，内含 .NET 10
-- `ZCooler-2.0-Hover-Source.zip`：源码包
 
 ### 首次使用
 
@@ -52,6 +50,6 @@ dotnet publish ZCooler2 -c Release -r win-x64 --self-contained false -o Lite
 dotnet Lite/ZCooler.dll --check-ui
 ```
 
-本机 Release 编译 0 错误 0 警告。1,245 条自动断言通过，包括五档采集间隔保存与回退、 0–120°C 每 0.1°C 编码、异常温度、迟滞、保护恢复、协议、分帧、迁移、备份及规则。轻量版通过离屏渲染七页检查（无真实采样、配对或发送）。独立版已发布，Windows 报告启动被取消，未验证运行。
+本机 Release 编译 0 错误 0 警告。1,245 条自动断言通过，包括五档采集间隔保存与回退、 0–120°C 每 0.1°C 编码、异常温度、迟滞、保护恢复、协议、分帧、迁移、备份及规则。轻量版通过离屏渲染七页检查（无真实采样、配对或发送），并已由作者实机使用验证正常。
 
-待真机逐项验收：两种连接下首包及状态同步；蓝牙关闭恢复、拔电重连、主动断开、待机恢复；五种风扇与五种灯光模式、实体旋钮及按键、八点曲线；多显卡休眠与温度功耗准确性；托盘、重复启动、热键冲突及登录任务；长期资源占用和电池影响。尚未实测，不承诺特定资源占用或掉线恢复时间。第三方依赖见项目包引用及对应上游许可。
+以下项目仍建议在各种环境下逐项验收：两种连接下首包及状态同步；蓝牙关闭恢复、拔电重连、主动断开、待机恢复；五种风扇与五种灯光模式、实体旋钮及按键、八点曲线；多显卡休眠与温度功耗准确性；托盘、重复启动、热键冲突及登录任务；长期资源占用和电池影响。第三方依赖见项目包引用及对应上游许可。
