@@ -4,7 +4,7 @@
 
 ## ZCooler 2.1 · Windows 控制中心
 
-> 以下为 2.0 版界面截图，2.1 界面细节以实际软件为准。
+> 以下为 2.1 版界面截图。
 
 ![设备概览](docs/screenshots/overview.png)
 
