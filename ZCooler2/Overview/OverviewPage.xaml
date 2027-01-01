@@ -67,20 +67,23 @@
                         <ComboBoxItem Content="最近 1 分钟"/><ComboBoxItem Content="最近 5 分钟"/>
                         <ComboBoxItem Content="最近 15 分钟"/><ComboBoxItem Content="最近 30 分钟"/>
                     </ComboBox>
-                    <ComboBox DockPanel.Dock="Right" x:Name="Metric" Width="100" Margin="0,0,8,0" SelectedIndex="0" SelectionChanged="SelectTrend">
-                        <ComboBoxItem Content="温度"/><ComboBoxItem Content="功耗"/>
-                    </ComboBox>
-                    <TextBlock VerticalAlignment="Center" FontSize="16" FontWeight="SemiBold" Text="实时趋势"/>
-                </DockPanel>
-                <TextBlock Grid.Row="1" x:Name="Hover" Style="{StaticResource Detail}" Margin="0,8,0,0"/>
-                <local:TrendPlot Grid.Row="2" x:Name="Plot" MinHeight="130" Margin="0,4,0,4"/>
-                <DockPanel Grid.Row="3">
-                    <Button DockPanel.Dock="Right" Content="重置峰值" Click="ResetClick" ToolTip="重置顶部峰值，不清空历史曲线"/>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock x:Name="CpuStats" Style="{StaticResource Detail}"/>
-                        <TextBlock x:Name="GpuStats" Style="{StaticResource Detail}" Margin="0,4,0,0"/>
+                    <Button DockPanel.Dock="Right" Margin="0,0,8,0" Content="清空记录" Click="ResetClick" ToolTip="清空全部时段的趋势、统计和峰值，不影响当前读数与预测温控"/>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock FontSize="16" FontWeight="SemiBold" Text="实时趋势"/>
+                        <TextBlock VerticalAlignment="Center" Margin="22,0,0,0" FontSize="12"><Run Foreground="#458FF8">●</Run> CPU　<Run Foreground="#E98C41">●</Run> GPU</TextBlock>
                     </StackPanel>
                 </DockPanel>
+                <Grid Grid.Row="1" Grid.RowSpan="3" Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="28"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <Border Grid.Column="1" Grid.RowSpan="3" Width="1" Background="{DynamicResource BorderColor}"/>
+                    <DockPanel><TextBlock Text="温度" FontWeight="SemiBold"/><TextBlock x:Name="Hover" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Detail}"/></DockPanel>
+                    <DockPanel Grid.Column="2"><TextBlock Text="功耗" FontWeight="SemiBold"/><TextBlock x:Name="WattsHover" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Detail}"/></DockPanel>
+                    <local:TrendPlot Grid.Row="1" x:Name="Plot" MinHeight="130" Margin="0,4"/>
+                    <local:TrendPlot Grid.Row="1" Grid.Column="2" x:Name="Watts" MinHeight="130" Margin="0,4"/>
+                    <StackPanel Grid.Row="2"><TextBlock x:Name="CpuStats" Style="{StaticResource Detail}"/><TextBlock x:Name="GpuStats" Style="{StaticResource Detail}" Margin="0,4,0,0"/></StackPanel>
+                    <StackPanel Grid.Row="2" Grid.Column="2"><TextBlock x:Name="CpuWatts" Style="{StaticResource Detail}"/><TextBlock x:Name="GpuWatts" Style="{StaticResource Detail}" Margin="0,4,0,0"/></StackPanel>
+                </Grid>
             </Grid>
         </Border>
     </Grid>

@@ -23,10 +23,12 @@
       <CheckBox x:Name="Sync" Content="同步总开关" Click="SetSync"/>
       <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Text="连接时打开散热器，断开时关闭。" Foreground="{DynamicResource Muted}" FontSize="12"/>
      </StackPanel>
-    </Grid>
-   </StackPanel>
-  </Border>
-  <Border Style="{StaticResource PanelCard}" Margin="0,14,0,0">
+     </Grid>
+     <CheckBox x:Name="LimitRetries" Margin="0,14,0,0" Content="连续连接失败 6 次后停止重试" Click="ChangeLimit"/>
+     <TextBlock Margin="0,5,0,0" FontSize="12" Foreground="{DynamicResource Muted}" Text="仅在自动连接时生效。取消勾选后，从第 6 次失败起每隔 120 秒重试。"/>
+    </StackPanel>
+   </Border>
+   <Border Style="{StaticResource PanelCard}" Margin="0,14,0,0">
    <StackPanel>
     <DockPanel>
      <Button x:Name="Search" Content="搜索设备" DockPanel.Dock="Right" Click="Scan"/>

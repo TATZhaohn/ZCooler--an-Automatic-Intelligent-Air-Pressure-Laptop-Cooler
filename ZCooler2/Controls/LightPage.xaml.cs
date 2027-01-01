@@ -27,9 +27,9 @@ public partial class LightPage : UserControl
     }
     void RenderFrame(object? sender,EventArgs args)
     {
-        double phase=running?(Environment.TickCount64/30.0)%360:0;
+        double phase=running?Phase:0;
         for(int i=0;i<Strip.Children.Count;i++)
-            ((SolidColorBrush)((Border)Strip.Children[i]).Background).Color=Hsv(phase+(mode==1?i*15:0),1,1);
+            ((SolidColorBrush)((Border)Strip.Children[i]).Background).Color=Hsv(phase+(mode==1?(Strip.Children.Count-1-i)*15:0),1,1);
     }
     string Code => $"#{color.R:X2}{color.G:X2}{color.B:X2}";
     public LightPage(Hub hub)
@@ -52,14 +52,16 @@ public partial class LightPage : UserControl
         Populate(Recent,hub.Config.Recent);
         SelectMode(mode);
     }
-    public void Tick(double? temperature)
-    {
-        Color thermal=temperature switch
+    internal static double Phase=>(Environment.TickCount64/30.0)%360;
+    internal static Color ThermalColor(double? temperature)=>temperature switch
         {
             null or <=0 => Color.FromRgb(36,44,59),
             <50 => Color.FromRgb(0,100,255), <65 => Color.FromRgb(100,255,0),
             <80 => Color.FromRgb(255,165,0), _ => Colors.Red
         };
+    public void Tick(double? temperature)
+    {
+        Color thermal=ThermalColor(temperature);
         UpdateAnimation(this,EventArgs.Empty);
         if(mode is 0 or 1){if(!running)RenderFrame(this,EventArgs.Empty);}
         else foreach(Border cell in Strip.Children)
@@ -84,14 +86,14 @@ public partial class LightPage : UserControl
     {
         if(e.OriginalSource is Button b && Options.Children.IndexOf(b)>=0) SelectMode(Options.Children.IndexOf(b));
     }
-    static bool Parse(string text,out Color c)
+    internal static bool Parse(string text,out Color c)
     {
         c=Colors.White;
         if(text.StartsWith('#')) text=text[1..];
         if(text.Length!=6 || !uint.TryParse(text,NumberStyles.AllowHexSpecifier,CultureInfo.InvariantCulture,out uint rgb))return false;
         c=Color.FromRgb((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb); return true;
     }
-    static Color Hsv(double hue,double s,double v)
+    internal static Color Hsv(double hue,double s,double v)
     {
         double h=hue%360/60;
         double c=s*v,x=c*(1-Math.Abs(h%2-1)),m=v-c;

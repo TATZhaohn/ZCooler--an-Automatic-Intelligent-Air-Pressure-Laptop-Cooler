@@ -48,6 +48,7 @@ public partial class DevicePage : UserControl
         if ((Compat.IsChecked == true) != C.Com) { scan?.Cancel(); found.Clear(); }
         Compat.IsChecked = C.Com;
         Automatic.IsChecked = C.AutoConnect;
+        LimitRetries.IsChecked=C.StopAfterSix;
         Sync.IsChecked = C.SyncPower;
         Title.Text = C.Com ? "虚拟串口" : "我的设备与附近设备";
         if (scan == null) Search.Content = C.Com ? "刷新串口" : "搜索设备";
@@ -122,6 +123,7 @@ public partial class DevicePage : UserControl
     }
     private async void Disconnect(object sender, RoutedEventArgs e) => await Run(hub.DisconnectAsync);
     private void SetAuto(object sender, RoutedEventArgs e) => hub.SetAuto(Automatic.IsChecked == true);
+    private void ChangeLimit(object sender,RoutedEventArgs e){C.StopAfterSix=LimitRetries.IsChecked==true;hub.Save();}
     private void SetSync(object sender, RoutedEventArgs e) => hub.SetSync(Sync.IsChecked == true);
     private async void SwitchMode(object sender, RoutedEventArgs e)
     {

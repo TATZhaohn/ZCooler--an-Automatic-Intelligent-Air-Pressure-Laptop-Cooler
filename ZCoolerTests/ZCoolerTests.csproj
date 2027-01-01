@@ -13,5 +13,7 @@
     <Compile Include="../ZCooler2/Profiles/Store.cs" />
     <Compile Include="../ZCooler2/Profiles/Scenes.cs" />
     <Compile Include="../ZCooler2/Link/StatusFrames.cs" />
+    <Compile Include="../ZCooler2/Link/RetryPolicy.cs" />
+    <Compile Include="../ZCooler2/Core/Forecast.cs" />
   </ItemGroup>
 </Project>

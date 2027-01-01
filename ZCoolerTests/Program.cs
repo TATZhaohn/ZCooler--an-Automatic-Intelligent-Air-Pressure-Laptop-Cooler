@@ -20,6 +20,12 @@ foreach(int period in new[]{1000,1500,2000,2500,3000})
 foreach(bool visible in new[]{true,false})
 foreach(bool connected in new[]{true,false})
     Check(SampleSchedule.Interval(period,visible,connected)==(!visible&&!connected?15000:period),"thermal cadence");
+var trendTime=DateTime.Now;
+var idlePoint=new Sample(trendTime,60,55,30,20){AfterIdle=true};
+Check(idlePoint.ConnectFrom(trendTime.AddSeconds(-15.4)),"idle samples stay connected");
+Check(!idlePoint.ConnectFrom(trendTime.AddSeconds(-30)),"missed idle cycle breaks trend");
+Check(!(idlePoint with {AfterIdle=false}).ConnectFrom(trendTime.AddSeconds(-15)),"normal mode gap");
+Check(!idlePoint.ConnectFrom(trendTime.AddSeconds(1)),"backward time");
 var hover=new TrayHover();
 hover.Enter();
 Check(hover.Check(true,60000),"stationary pointer");
@@ -53,6 +59,15 @@ try
     await using(var store=new Store(dir.FullName))cfg=store.Load();
     Check(cfg.Port=="COM7"&&!cfg.Com && cfg.Profiles[0].Fan==3 && File.Exists(legacy),"legacy migration");
     Check(cfg.SampleIntervalMs==2000,"legacy sampling default");
+    Check(cfg.LogoSync && cfg.LogoGrayOffline,"legacy logo defaults");
+    foreach(bool sync in new[]{true,false})foreach(bool gray in new[]{true,false})
+    {
+        cfg.LogoSync=sync;cfg.LogoGrayOffline=gray;
+        Check(cfg.LogoMode(false,1)==(gray?-1:sync?1:-2),"offline style");
+        Check(new Settings{LogoSync=sync,LogoGrayOffline=gray}.LogoMode(true,2)==(sync?2:-2),"online style");
+    }
+    Check(cfg.StopAfterSix && cfg.Profiles[0].Prediction==0,"safe migration");
+    cfg.StopAfterSix=false;cfg.Profiles[0].Prediction=2;
     foreach(int ms in new[]{1000,1500,2000,2500,3000,1250,500,3500})
     {
         cfg.SampleIntervalMs=ms;
@@ -68,6 +83,8 @@ try
     Check(Scenes.Match(cfg,new(7,0),null,()=>new())==null,"end excluded");
     var file=Path.Combine(dir.FullName,"library.json");Store.Export(cfg,file);
     var imported=Store.Import(file);Check(!imported.AutoScenes && imported.Port=="" && imported.Profiles.Count==2,"portable library");
+    Check(imported.Profiles[0].Prediction==2 && imported.StopAfterSix,"portable forecast only");
+    await using(var settings=new Store(dir.FullName)){var saved=settings.Load();Check(!saved.StopAfterSix,"retry setting saved");Check(!saved.LogoSync && !saved.LogoGrayOffline,"logo preferences saved");}
     await using(var store=new Store(dir.FullName))store.Save(cfg);
     File.WriteAllText(Path.Combine(dir.FullName,"settings-v2.json"),"bad");
     await using(var store=new Store(dir.FullName))Check(store.Load().Port=="COM7" && store.Message.Contains("备份"),"backup");
@@ -107,4 +124,32 @@ Check(Read(16, 60, 100) == 99.9, "high temp clamp");
 Check(Read(17, -1, double.PositiveInfinity) == null && Read(21, null, null) == null && !controller.Fault, "short outage");
 Check(Read(22, null, null) == 99.9 && controller.Fault, "fault fallback");
 Check(Read(23, null, 70) == 90 && !controller.Fault && Read(28, 70, 69) == 70, "recovery");
-Console.WriteLine($"PASS: {checks} protocol and thermal assertions");
+foreach(bool limit in new[]{true,false})
+{
+    var retry=new RetryPolicy();
+    foreach(int n in new[]{2,5,10,30,30})Check(retry.Next(false,limit)==n,"initial delays");
+    Check(retry.Next(false,limit)==(limit?(int?)null:120),"sixth failure");
+    if(!limit)Check(retry.Next(false,false)==120,"long retry");
+    Check(retry.Next(true,limit)==2 && retry.Failures==0,"verified reset");
+}
+foreach(int level in new[]{0,1,2,3})
+foreach(bool gpu in new[]{false,true})
+{
+    var model=new Forecast();var policy=new Profile{Prediction=level};
+    Sample Frame(int second,double t,double? w)=>gpu?new(DateTime.UnixEpoch.AddSeconds(second),45,t,10,w):new(DateTime.UnixEpoch.AddSeconds(second),t,45,w,10);
+    Check(model.Update(Frame(0,55,10),policy)==55 && model.Update(Frame(2,58,70),policy)==58,"ignore first spike");
+    double? predicted=model.Update(Frame(4,62,80),policy);
+    Check(level==0?predicted==62:predicted>62 && predicted<=66+2*level,"bounded forecast");
+    Check(model.Update(Frame(6,63,null),policy)==63,"missing watts");
+    Check(model.Update(Frame(21,66,80),policy)==66,"long gap");
+    policy.Fan=2;Check(model.Update(Frame(23,70,100),policy)==70,"manual bypass");
+    model.Update(new(DateTime.UnixEpoch.AddSeconds(25),null,null,null,null),policy);
+    Check(model.Update(new(DateTime.UnixEpoch.AddSeconds(31),null,null,null,null),policy)==99.9 && model.Fault,"failsafe");
+}
+var reconnectModel=new Forecast();
+var smart=new Profile{Prediction=3};
+for(int i=0;i<3;i++)reconnectModel.Update(new(DateTime.UnixEpoch.AddSeconds(i*2),50+i*3,null,10+i*30,null),smart);
+Check(reconnectModel.Extra>0,"forecast before reconnect");
+Check(reconnectModel.Update(new(DateTime.UnixEpoch.AddSeconds(6),57,null,90,null),smart.Copy())==57 && reconnectModel.Extra==0,"new session clears forecast");
+Check(!Forecast.Eligible(new Profile{Prediction=3,Curve=[10,20,10,40,50,60,70,80]}),"descending PWM bypass");
+Console.WriteLine($"PASS: {checks} assertions");

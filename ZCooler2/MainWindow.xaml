@@ -1,12 +1,25 @@
-<Window x:Class="ZCooler.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="ZCooler 2.0" Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}" Width="1150" Height="795" MinWidth="840" MinHeight="520" WindowStartupLocation="CenterScreen" FontFamily="Microsoft YaHei UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+<Window x:Class="ZCooler.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="ZCooler 2.1" Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}" Width="1150" Height="795" MinWidth="840" MinHeight="520" WindowStartupLocation="CenterScreen" FontFamily="Microsoft YaHei UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
 <Grid Background="{DynamicResource Bg}"><Grid.ColumnDefinitions><ColumnDefinition Width="190"/><ColumnDefinition/></Grid.ColumnDefinitions>
 <Border Background="{DynamicResource Bg}" Padding="15,24,15,16"><DockPanel>
-<Image DockPanel.Dock="Top" Source="/Assets/Wordmark.png" Width="150" Margin="0,9,0,36" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="ZCooler"/>
+<Grid DockPanel.Dock="Top" Width="150" Height="20.32" Margin="0,9,0,36" UseLayoutRounding="False" RenderOptions.BitmapScalingMode="HighQuality">
+<Image Source="/Assets/WordmarkEdge.png" Margin="-1.297" Stretch="Fill" IsHitTestVisible="False"/>
+<Border x:Name="Wordmark" Background="#9198A2" AutomationProperties.Name="ZCooler">
+    <Border.OpacityMask><ImageBrush ImageSource="/Assets/Wordmark.png" Stretch="Fill"/></Border.OpacityMask>
+</Border>
+</Grid>
 <StackPanel DockPanel.Dock="Bottom" Margin="12,10"><TextBlock Text="当前场景" FontSize="12" Foreground="{DynamicResource Muted}"/><TextBlock x:Name="Scene" FontWeight="SemiBold" Margin="0,5,0,0" TextTrimming="CharacterEllipsis"/></StackPanel>
 <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Nav"/></ScrollViewer>
 </DockPanel></Border>
 <Grid Grid.Column="1" Margin="26,0,12,0"><Grid.RowDefinitions><RowDefinition Height="86"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-<DockPanel Margin="0,0,16,0"><Button x:Name="State" DockPanel.Dock="Right" VerticalAlignment="Center" MaxWidth="400" Click="OpenDevice"><TextBlock x:Name="Connection" TextTrimming="CharacterEllipsis"/></Button><TextBlock x:Name="TitleLabel" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="25"/></DockPanel>
+<Grid Margin="0,0,16,0">
+ <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+ <TextBlock x:Name="TitleLabel" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="25"/>
+ <StackPanel Grid.Column="1" x:Name="SettingsActions" Visibility="Collapsed" Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0,14,0">
+  <Button Content="撤销更改" Click="UndoSettings" Margin="0,0,10,0"/>
+  <Button Content="应用设置" Style="{StaticResource Primary}" Click="ApplySettings"/>
+ </StackPanel>
+ <Button Grid.Column="2" x:Name="State" HorizontalAlignment="Right" VerticalAlignment="Center" MaxWidth="400" Click="OpenDevice"><TextBlock x:Name="Connection" TextTrimming="CharacterEllipsis"/></Button>
+</Grid>
 <ScrollViewer x:Name="Scroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"><ContentControl x:Name="PageHost" MinWidth="760" Margin="0,0,14,8" VerticalContentAlignment="Stretch" HorizontalContentAlignment="Stretch"/></ScrollViewer>
 <TextBlock x:Name="Message" Grid.Row="2" Visibility="Collapsed" Margin="0,6,14,12" VerticalAlignment="Center" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Muted}"/>
 </Grid></Grid></Window>

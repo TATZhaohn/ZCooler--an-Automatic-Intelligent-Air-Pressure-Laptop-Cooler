@@ -24,6 +24,7 @@ public sealed partial class LinkManager : IAsyncDisposable
     private Session? current;
     private volatile bool automatic, disposed, comMode;
     private volatile bool suspended;
+    public volatile bool StopAfterSix=true;
     private readonly SemaphoreSlim wake = new(0, 1);
     private Radio? radio;
     public bool Connected { get { lock (gate) return current != null; } }
@@ -126,8 +127,7 @@ public sealed partial class LinkManager : IAsyncDisposable
     }
     private async Task RunAsync(bool com, string id, bool allowPair, CancellationToken stop)
     {
-        int[] intervals = [2, 5, 10, 30];
-        int failures = 0;
+        var retries=new RetryPolicy();
         bool first = true;
         while (!stop.IsCancellationRequested)
         {
@@ -157,9 +157,12 @@ public sealed partial class LinkManager : IAsyncDisposable
             first = false;
             Trace?.Invoke(reason);
             if (!automatic) { Changed?.Invoke("未连接 · " + reason); return; }
-            if (session.Verified) failures = 0;
-            int delay = intervals[Math.Min(failures++, intervals.Length - 1)];
-            Changed?.Invoke($"{reason} · {delay} 秒后重连");
+            if(retries.Next(session.Verified,StopAfterSix) is not int delay)
+            {
+                Changed?.Invoke("未连接 · 连续失败 6 次，已停止重试，请手动连接");return;
+            }
+            string count=retries.Failures is >0 and <6 ? $"失败 {retries.Failures} 次 · " : "";
+            Changed?.Invoke($"{reason} · {count}{delay} 秒后重连");
             await wake.WaitAsync(TimeSpan.FromSeconds(delay), stop);
         }
     }

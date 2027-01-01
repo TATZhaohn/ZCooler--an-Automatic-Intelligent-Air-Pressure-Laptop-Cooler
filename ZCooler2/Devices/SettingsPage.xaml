@@ -1,15 +1,21 @@
 <UserControl x:Class="ZCooler.SettingsPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
  <StackPanel>
-  <Border Style="{StaticResource PanelCard}">
-   <DockPanel>
+   <Border Style="{StaticResource PanelCard}" Padding="20,14">
+    <StackPanel>
+    <DockPanel>
     <ComboBox x:Name="Appearance" Width="180" DockPanel.Dock="Right" VerticalAlignment="Center">
      <ComboBoxItem Content="深色"/><ComboBoxItem Content="浅色"/><ComboBoxItem Content="跟随系统"/>
     </ComboBox>
-    <StackPanel>
-     <TextBlock Style="{StaticResource Heading}" Text="外观"/>
-     <TextBlock Text="选择控制中心的主题" Foreground="{DynamicResource Muted}" Margin="0,5,0,0"/>
+     <TextBlock Style="{StaticResource Heading}" Text="外观" VerticalAlignment="Center"/>
+    </DockPanel>
+    <DockPanel Margin="0,10,0,0">
+     <ComboBox x:Name="LogoStyle" DockPanel.Dock="Right" Width="180" ToolTip="同步灯光使用当前场景已应用的灯效">
+      <ComboBoxItem Content="静态原图"/><ComboBoxItem Content="同步灯光"/>
+     </ComboBox>
+     <CheckBox x:Name="GrayOffline" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,18,0" Content="未连接时显示灰色"/>
+     <TextBlock Text="ZCooler 字标" VerticalAlignment="Center"/>
+    </DockPanel>
     </StackPanel>
-   </DockPanel>
   </Border>
   <Border Style="{StaticResource PanelCard}" Margin="0,14,0,0">
    <StackPanel>
@@ -41,11 +47,7 @@
     </UniformGrid>
    </StackPanel>
   </Border>
-  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,18">
-   <Button Content="撤销更改" Click="Undo" Margin="0,0,10,0"/>
-   <Button Content="应用设置" Style="{StaticResource Primary}" Click="Apply"/>
-  </StackPanel>
-  <Border Style="{StaticResource PanelCard}" Padding="20,12">
+   <Border Style="{StaticResource PanelCard}" Padding="20,12" Margin="0,14,0,0">
    <DockPanel>
     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
      <Button Content="GitHub 项目 ↗" Tag="https://github.com/TATZhaohn/ZCooler--an-Automatic-Intelligent-Air-Pressure-Laptop-Cooler" Click="OpenLink"/>
@@ -54,7 +56,7 @@
     </StackPanel>
     <StackPanel>
      <TextBlock Style="{StaticResource Heading}" Text="关于 ZCooler"/>
-     <TextBlock Margin="0,4,0,0" Foreground="{DynamicResource Muted}" Text="作者：TAT趙   ·   2.0   ·   Windows x64"/>
+     <TextBlock Margin="0,4,0,0" Foreground="{DynamicResource Muted}" Text="作者：TAT趙   ·   2.1   ·   Windows x64"/>
     </StackPanel>
    </DockPanel>
   </Border>

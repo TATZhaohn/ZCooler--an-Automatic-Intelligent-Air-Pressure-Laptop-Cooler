@@ -54,7 +54,7 @@ public partial class DiagnosticsPage : UserControl
         try
         {
             Refresh();
-            var report=new StringBuilder().AppendLine($"ZCooler 2.0    {DateTime.Now:O}")
+            var report=new StringBuilder().AppendLine($"ZCooler 2.1    {DateTime.Now:O}")
                 .AppendLine(Link.Text).AppendLine($"目标：{Endpoint.Text}    时长：{Duration.Text}    重连：{Attempts.Text}")
                 .AppendLine().AppendLine("[硬件与传感器]").AppendLine(SensorInfo.Text)
                 .AppendLine($"温度异常：{hub.Fault}").AppendLine().AppendLine("[运行日志]");

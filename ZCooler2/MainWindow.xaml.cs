@@ -22,10 +22,13 @@ public partial class MainWindow : Window
     bool Viewing=>IsVisible && WindowState!=WindowState.Minimized;
     bool exiting;
     DateTime expiry;
-    (bool startup,bool minimized,bool tray,bool notifications,int theme,int interval,string[] keys) previous;
+    (bool startup,bool minimized,bool tray,bool notifications,int theme,int interval,string[] keys,bool sync,bool gray) previous;
+    readonly Brush logoArt;
     public MainWindow(bool review)
     {
         InitializeComponent();
+        logoArt=Wordmark.OpacityMask;
+        logoTimer.Tick+=(_,_)=>LogoFrame();
         Icon=BitmapFrame.Create(new Uri("pack://application:,,,/Assets/app128.ico"));
         hub=new Hub(review?new Store(Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString())):null);
         Remember();Theme();
@@ -43,19 +46,21 @@ public partial class MainWindow : Window
         hub.Configuring+=Configure;
         hub.Updated+=()=>{foreach(var p in pages)switch(p){case FanPage f:f.Reload();break;case LightPage l:l.Reload();break;case ScenesPage sc:sc.Reload();break;case DevicePage d:d.Reload();break;} SyncScenes();desktop?.Refresh();if(Viewing)Refresh();};
         hub.Sampled+=()=>desktop?.Refresh();
-        hub.Link.Changed+=_=>Dispatcher.BeginInvoke(new Action(()=>{if(!exiting){desktop?.Refresh();SyncScenes();}}));
+        hub.Link.Changed+=_=>Dispatcher.BeginInvoke(new Action(()=>{if(!exiting){desktop?.Refresh();SyncScenes();SyncLogo();}}));
         timer.Tick+=(_,_)=>{SyncScenes();Refresh();};
         sceneTimer.Tick+=(_,_)=>{hub.CheckScenes();SyncScenes();};
         Closing+=(_,e)=>{if(exiting)return;e.Cancel=true;if(hub.Config.MinimizeToTray)Hide();else Dispatcher.BeginInvoke(Exit);};
         IsVisibleChanged+=(_,_)=>SyncView();StateChanged+=(_,_)=>SyncView();
+        LocationChanged+=(_,_)=>{if(IsVisible && !fitting)QueueFit();};
     }
     void SyncScenes()=>sceneTimer.IsEnabled=!exiting && hub.Config.AutoScenes && !hub.Paused;
     void SyncView()
     {
         if(exiting)return;
         timer.IsEnabled=Viewing;
+        SyncLogo();
         SyncScenes();
-        if(Viewing){if(PageHost.Content==null)Go(Math.Max(0,active));else Refresh();}
+        if(Viewing){QueueFit();if(PageHost.Content==null)Go(Math.Max(0,active));else Refresh();}
         else ReleasePlots();
         hub.SetView(Viewing,active==5);
     }
@@ -68,6 +73,9 @@ public partial class MainWindow : Window
     public void Launch(bool minimized)
     {
         new WindowInteropHelper(this).EnsureHandle();
+        FitScreen(true);
+        DpiChanged+=(_,_)=>QueueFit();
+        SystemEvents.DisplaySettingsChanged+=DisplayChanged;
         SyncCaption();
         desktop=new DesktopService(this,hub,Restore,Exit);
         SystemEvents.UserPreferenceChanged+=Preference;
@@ -75,12 +83,44 @@ public partial class MainWindow : Window
         SyncScenes();_ = Start();
     }
     async System.Threading.Tasks.Task Start(){try{await hub.StartAsync();}catch(Exception e){hub.Notify(e.Message);}}
-    void Preference(object sender,UserPreferenceChangedEventArgs e){if(hub.Config.Theme==2)Dispatcher.BeginInvoke(Theme);}
-    void Remember(){var c=hub.Config;previous=(c.RunAtStartup,c.StartMinimized,c.MinimizeToTray,c.Notifications,c.Theme,c.SampleIntervalMs,(string[])c.Keys.Clone());}
+    bool fitting,fitQueued;
+    void QueueFit()
+    {
+        if(fitQueued || exiting)return;
+        fitQueued=true;
+        Dispatcher.BeginInvoke(DispatcherPriority.Background,new Action(()=>{fitQueued=false;FitScreen(false);}));
+    }
+    void DisplayChanged(object? sender,EventArgs e)=>Dispatcher.BeginInvoke(new Action(QueueFit));
+    void Preference(object sender,UserPreferenceChangedEventArgs e){if(hub.Config.Theme==2)Dispatcher.BeginInvoke(Theme);if(e.Category==UserPreferenceCategory.Desktop)DisplayChanged(sender,e);}
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    static extern uint GetDpiForWindow(IntPtr hwnd);
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    static extern bool SetWindowPos(IntPtr hwnd,IntPtr after,int x,int y,int width,int height,uint flags);
+    static double FitScale(double width,double height)=>Math.Min(1,Math.Min((width*.95-20)/1130,(height*.95-50)/745));
+    void FitScreen(bool center)
+    {
+        if(exiting || WindowState!=WindowState.Normal)return;
+        var hwnd=new WindowInteropHelper(this).Handle;
+        if(hwnd==IntPtr.Zero)return;
+        var area=System.Windows.Forms.Screen.FromHandle(hwnd).WorkingArea;
+        double dpi=GetDpiForWindow(hwnd)/96d;
+        if(dpi<=0 || area.Width<100 || area.Height<100)return;
+        double scale=Math.Max(.1,FitScale(area.Width/dpi,area.Height/dpi));
+        var root=(FrameworkElement)Content;
+        if(!center && Math.Abs(root.LayoutTransform.Value.M11-scale)<.001)return;
+        fitting=true;
+        root.LayoutTransform=new ScaleTransform(scale,scale);
+        MinWidth=840*scale;MinHeight=520*scale;
+        Width=1130*scale+20;Height=745*scale+50;
+        int w=(int)Math.Round(Width*dpi),h=(int)Math.Round(Height*dpi);
+        SetWindowPos(hwnd,IntPtr.Zero,area.Left+(area.Width-w)/2,area.Top+(area.Height-h)/2,w,h,0x14);
+        fitting=false;
+    }
+    void Remember(){var c=hub.Config;previous=(c.RunAtStartup,c.StartMinimized,c.MinimizeToTray,c.Notifications,c.Theme,c.SampleIntervalMs,(string[])c.Keys.Clone(),c.LogoSync,c.LogoGrayOffline);}
     void Configure()
     {
-        try{desktop?.Configure();hub.Save();Remember();Theme();hub.Notify("设置已保存");}
-        catch(Exception ex){var c=hub.Config;(c.RunAtStartup,c.StartMinimized,c.MinimizeToTray,c.Notifications,c.Theme,c.SampleIntervalMs,c.Keys)=previous;(pages[6] as SettingsPage)?.Reload();hub.Notify("设置未应用："+ex.Message);}
+        try{desktop?.Configure();hub.Save();Remember();Theme();SyncLogo();hub.Notify("设置已保存");}
+        catch(Exception ex){var c=hub.Config;(c.RunAtStartup,c.StartMinimized,c.MinimizeToTray,c.Notifications,c.Theme,c.SampleIntervalMs,c.Keys,c.LogoSync,c.LogoGrayOffline)=previous;(pages[6] as SettingsPage)?.Reload();hub.Notify("设置未应用："+ex.Message);}
     }
     void Theme()
     {
@@ -107,10 +147,13 @@ public partial class MainWindow : Window
         DwmSetWindowAttribute(handle,36,ref text,sizeof(int));
     }
     void OpenDevice(object sender,RoutedEventArgs e)=>Go(4);
+    void UndoSettings(object sender,RoutedEventArgs e)=>(PageHost.Content as SettingsPage)?.Reload();
+    void ApplySettings(object sender,RoutedEventArgs e)=>(PageHost.Content as SettingsPage)?.Apply();
     public void ShowDevices(){Restore();Go(4);}
     void Go(int i)
     {
         active=i;TitleLabel.Text=labels[i];hub.SetView(Viewing,i==5);
+        SettingsActions.Visibility=i==6?Visibility.Visible:Visibility.Collapsed;
         for(int j=0;j<buttons.Length;j++){
             var b=buttons[j];if(i==j)b.SetResourceReference(BackgroundProperty,"Soft");else b.Background=Brushes.Transparent;
             foreach(TextBlock label in ((StackPanel)b.Content).Children)label.SetResourceReference(ForegroundProperty,i==j?"Accent":"Muted");
@@ -119,8 +162,40 @@ public partial class MainWindow : Window
         Scroll.ScrollToTop();Refresh();
         if(IsVisible && SystemParameters.ClientAreaAnimation)PageHost.BeginAnimation(OpacityProperty,new DoubleAnimation(.65,1,TimeSpan.FromMilliseconds(130)));
     }
+    readonly DispatcherTimer logoTimer=new(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(50)};
+    readonly SolidColorBrush tint=new();
+    readonly LinearGradientBrush rainbow=new(){StartPoint=new Point(0,0.5),EndPoint=new Point(1,0.5)};
+    int logoMode=-1;
+    void SyncLogo()
+    {
+        if(!Viewing || exiting){logoTimer.Stop();return;}
+        var profile=hub.Current;
+        int mode=hub.Config.LogoMode(hub.Connected,profile.Light);
+        PaintLogo(mode,profile.Color,hub.Temperature);
+        logoTimer.IsEnabled=(mode is 0 or 1) && SystemParameters.ClientAreaAnimation;
+    }
+    void PaintLogo(int mode,string color,double? temperature)
+    {
+        logoMode=mode;
+        if(mode==-2){Wordmark.OpacityMask=null;Wordmark.Background=logoArt;return;}
+        Wordmark.OpacityMask=logoArt;
+        if(mode is 0 or 1){LogoFrame();return;}
+        tint.Color=mode switch {2=>LightPage.ThermalColor(temperature),3 when LightPage.Parse(color,out var rgb)=>rgb,_=>Color.FromRgb(145,152,162)};
+        Wordmark.Background=tint;
+    }
+    void LogoFrame()
+    {
+        if(logoMode is not (0 or 1))return;
+        double phase=SystemParameters.ClientAreaAnimation?LightPage.Phase:0;
+        if(logoMode==0){tint.Color=LightPage.Hsv(phase,1,1);Wordmark.Background=tint;return;}
+        var stops=rainbow.GradientStops;
+        if(stops.Count==0)for(int i=0;i<24;i++)stops.Add(new GradientStop(Colors.Transparent,i/23d));
+        for(int i=0;i<24;i++)stops[i].Color=LightPage.Hsv(phase+(23-i)*15,1,1);
+        Wordmark.Background=rainbow;
+    }
     void Refresh()
     {
+        SyncLogo();
         Scene.Text=hub.Current.Name+(hub.Paused?" · 规则暂停":"");
         Connection.Text="●   "+hub.Connection;Connection.SetResourceReference(ForegroundProperty,hub.Connected?"Accent":"Muted");State.ToolTip=hub.Connection;
         if(expiry<DateTime.Now)
@@ -134,7 +209,8 @@ public partial class MainWindow : Window
     public void Restore(){if(exiting)return;Show();if(WindowState==WindowState.Minimized)WindowState=WindowState.Normal;Activate();}
     async void Exit()
     {
-        if(exiting)return;exiting=true;timer.Stop();sceneTimer.Stop();Hide();SystemEvents.UserPreferenceChanged-=Preference;
+        if(exiting)return;exiting=true;timer.Stop();sceneTimer.Stop();logoTimer.Stop();Hide();SystemEvents.UserPreferenceChanged-=Preference;
+        SystemEvents.DisplaySettingsChanged-=DisplayChanged;
         desktop?.Dispose();
         try{await hub.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(8));}
         catch(Exception e){MessageBox.Show(e.Message,"退出清理未完成");}
@@ -162,6 +238,21 @@ public partial class MainWindow : Window
                 menu.DrawToBitmap(bitmap,menu.ClientRectangle);
                 bitmap.Save("check-tray.png",System.Drawing.Imaging.ImageFormat.Png);
             }
+            var panel=(FrameworkElement)Content;
+            // 仅离屏检查使用临时场景，覆盖预测强度与手动模式。
+            hub.Config.Profiles.Add(new Profile{Name="游戏",Prediction=2,Light=2});
+            hub.Config.Profiles.Add(new Profile{Name="手动",Fan=2,Speed=120,Prediction=3});
+            double factor=FitScale(1280,752);
+            panel.LayoutTransform=new ScaleTransform(factor,factor);
+            for(int i=0;i<7;i++)
+            {
+                Go(i);var size=new Size(1130*factor,745*factor);
+                panel.Measure(size);panel.Arrange(new Rect(size));panel.UpdateLayout();
+                var shot=new RenderTargetBitmap((int)Math.Ceiling(size.Width*2),(int)Math.Ceiling(size.Height*2),192,192,PixelFormats.Pbgra32);
+                shot.Render(panel);var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(shot));
+                using var file=File.Create($"fit-{i}.png");png.Save(file);
+            }
+            panel.LayoutTransform=Transform.Identity;
             for(int i=0;i<7;i++)
             {
                 Go(i);var content=(FrameworkElement)Content;
@@ -174,6 +265,28 @@ public partial class MainWindow : Window
             Go(0);ReleasePlots();
             if(PageHost.Content!=null)throw new InvalidOperationException("概览仍挂载");
             Go(0);
+            if(PageHost.Content is not OverviewPage overview)throw new InvalidOperationException("概览未重建");
+            var end=DateTime.Today.AddHours(18).AddMinutes(49);
+            var demo=new System.Collections.Generic.List<Sample>();
+            for(int sec=0;sec<=300;)
+            {
+                double load=Math.Clamp(Math.Min((sec-110)/25d,(252-sec)/45d),0,1);
+                demo.Add(new Sample(end.AddSeconds(sec-300),52+34*load+2*Math.Sin(sec*.15),49+31*load+Math.Sin(sec*.17),12+32*load+4*Math.Sin(sec*.33),6+78*load+5*Math.Cos(sec*.23)){AfterIdle=sec<=120 || sec>180});
+                sec+=sec>=120 && sec<180?2:15;
+            }
+            overview.DrawTrends(demo.ToArray(),end);
+            PaintLogo(-2,"#FFFFFF",60);
+            if(Wordmark.Background!=logoArt || Wordmark.OpacityMask!=null)throw new InvalidOperationException("静态字标");
+            PaintLogo(1,"#FFFFFF",60);
+            var root=(FrameworkElement)Content;root.Measure(new Size(1130,745));root.Arrange(new Rect(0,0,1130,745));root.UpdateLayout();
+            var preview=new RenderTargetBitmap(1130,745,96,96,PixelFormats.Pbgra32);preview.Render((FrameworkElement)Content);
+            var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(preview));
+            using(var output=File.Create("check-trends.png"))encoder.Save(output);
+            overview.ClearTrends();
+            if(!overview.CpuStats.Text.Contains("暂无数据") || !overview.GpuWatts.Text.Contains("暂无数据"))throw new InvalidOperationException("趋势未清空");
+            PaintLogo(3,"#00FF00",60);if(tint.Color!=Colors.Lime)throw new InvalidOperationException("单色字标");
+            PaintLogo(2,"#FFFFFF",85);if(tint.Color!=Colors.Red)throw new InvalidOperationException("温度字标");
+            PaintLogo(-1,"#FFFFFF",85);if(tint.Color.R!=145 || logoTimer.IsEnabled)throw new InvalidOperationException("离线字标");
             await hub.DisposeAsync();Application.Current.Shutdown();
         }catch(Exception e){File.WriteAllText("ui-failure.txt",e.ToString());Application.Current.Shutdown(1);}
     }

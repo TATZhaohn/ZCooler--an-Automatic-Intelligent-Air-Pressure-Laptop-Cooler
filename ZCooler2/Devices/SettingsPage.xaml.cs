@@ -19,6 +19,8 @@ public partial class SettingsPage : UserControl
     {
         var c = hub.Config;
         Appearance.SelectedIndex = c.Theme;
+        LogoStyle.SelectedIndex=c.LogoSync?1:0;
+        GrayOffline.IsChecked=c.LogoGrayOffline;
         Interval.SelectedIndex = (c.SampleIntervalMs-1000)/500;
         Startup.IsChecked = c.RunAtStartup;
         HiddenStart.IsChecked = c.StartMinimized;
@@ -28,7 +30,6 @@ public partial class SettingsPage : UserControl
         PowerKey.Text = c.Keys[1];
         LightKey.Text = c.Keys[2];
     }
-    private void Undo(object sender, RoutedEventArgs e) => Reload();
     private void OpenLink(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: string url }) return;
@@ -38,7 +39,7 @@ public partial class SettingsPage : UserControl
         }
         catch (Exception ex) { hub.Notify("无法打开浏览器：" + ex.Message); }
     }
-    private void Apply(object sender, RoutedEventArgs e)
+    internal void Apply()
     {
         string[] keys = [FanKey.Text.Trim(), PowerKey.Text.Trim(), LightKey.Text.Trim()];
         var assigned = new HashSet<(Key, ModifierKeys)>();
@@ -59,6 +60,8 @@ public partial class SettingsPage : UserControl
         }
         var c = hub.Config;
         c.Theme = Appearance.SelectedIndex;
+        c.LogoSync=LogoStyle.SelectedIndex==1;
+        c.LogoGrayOffline=GrayOffline.IsChecked==true;
         c.SampleIntervalMs = 1000+500*Interval.SelectedIndex;
         c.RunAtStartup = Startup.IsChecked == true;
         c.StartMinimized = HiddenStart.IsChecked == true;

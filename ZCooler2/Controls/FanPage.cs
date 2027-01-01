@@ -14,6 +14,8 @@ public partial class FanPage : UserControl
     Profile draft = new();
     readonly Slider speed = new() { Maximum = 200, TickFrequency = 1, IsSnapToTickEnabled = true, Margin = new Thickness(0,10,0,4) };
     readonly TextBlock target = new(), caption = new(), note = new();
+    readonly ComboBox strategy=new(){Width=190,ItemsSource=new[]{"经典温控","智能预测 · 保守","智能预测 · 均衡","智能预测 · 积极"}};
+    readonly DockPanel policy=new(){Margin=new Thickness(0,0,0,6)};
     readonly Canvas plot = new() { Height = 206, Background = Brushes.Transparent };
     readonly TextBox[] boxes = new TextBox[8];
     readonly Button[] modes = new Button[5];
@@ -46,6 +48,9 @@ public partial class FanPage : UserControl
         var row = new UniformGrid { Rows = 1, Margin=new Thickness(-4,16,-4,12) }; top.Children.Add(row);
         string[] labels = ["自动", "安静", "性能", "狂暴", "关闭"];
         for(int i=0;i<5;i++) { int m=i; modes[i]=Btn(row, labels[i], () => { draft.Fan=m; Render(); }); modes[i].Margin=new Thickness(4,0,4,0); }
+        DockPanel.SetDock(strategy,Dock.Right);policy.Children.Add(strategy);
+        policy.Children.Add(new TextBlock{Text="温控策略",VerticalAlignment=VerticalAlignment.Center});top.Children.Add(policy);
+        strategy.SelectionChanged+=(_,_)=>{if(!updating){draft.Prediction=strategy.SelectedIndex;Render();}};
         top.Children.Add(speed);
         speed.ValueChanged += (_,_) => { if(!updating) { draft.Speed = (int)speed.Value; Render(); } };
         top.Children.Add(caption); target.Margin = new Thickness(0,8,0,0); target.SetResourceReference(ForegroundProperty,"Accent"); top.Children.Add(target);
@@ -87,12 +92,12 @@ public partial class FanPage : UserControl
     }
     public void Reload()
     {
-        draft=hub.Current.Copy(); updating=true; speed.Value=draft.Speed; updating=false; Preset(draft.Curve);
+        draft=hub.Current.Copy(); updating=true; strategy.SelectedIndex=draft.Prediction;speed.Value=draft.Speed; updating=false; Preset(draft.Curve);
     }
     void Apply()
     {
         foreach(var b in boxes) if(!int.TryParse(b.Text,out int v) || v is <0 or >100) { hub.Notify("每档 PWM 请输入 0 至 100 的整数"); b.Focus(); return; }
-        var p=hub.Current.Copy(); p.Fan=draft.Fan; p.Speed=draft.Speed; p.Curve=(int[])draft.Curve.Clone(); hub.Apply(p);
+        var p=hub.Current.Copy(); p.Fan=draft.Fan;p.Prediction=draft.Prediction; p.Speed=draft.Speed; p.Curve=(int[])draft.Curve.Clone(); hub.Apply(p);
     }
     public void Tick(double? temperature)
     {
@@ -103,9 +108,11 @@ public partial class FanPage : UserControl
     {
         for(int i=0;i<5;i++) if(draft.Fan==i) modes[i].SetResourceReference(StyleProperty,"Primary"); else modes[i].ClearValue(StyleProperty);
         speed.IsEnabled=draft.Fan is >=1 and <=3;
+        policy.Visibility=draft.Fan==0?Visibility.Visible:Visibility.Collapsed;
         speed.Visibility=speed.IsEnabled?Visibility.Visible:Visibility.Collapsed;
         caption.Text=speed.IsEnabled ? $"转速倍率   {draft.Speed}%     ·     0–200% 是模式倍率，并非实际转速" : draft.Fan==0 ? "根据 CPU 与 GPU 的最高有效温度自动分档" : "风扇关闭，灯光仍可独立设置";
         note.Text=Enumerable.Range(1,7).Any(i=>draft.Curve[i]<draft.Curve[i-1]) ? "注意：曲线包含升温降速的档位，请确认高温散热能力。" : "拖动图表或输入 0–100% 自定义每档 PWM。低于 55°C 使用首档，90°C 以上使用末档。点击应用后生效。";
+        if(draft.Fan==0 && draft.Prediction>0)caption.Text=Forecast.Eligible(draft)?"结合升温趋势、持续功耗增量与目标 PWM 提前加速。温度灯效也会提前变化。":"曲线包含升温降速档位，自动回退至经典温控。";
         UpdateTarget();
     }
     void UpdateTarget()

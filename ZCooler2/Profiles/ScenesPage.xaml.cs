@@ -12,6 +12,7 @@ public partial class ScenesPage : UserControl
     private readonly Hub hub;
     private Settings Config => hub.Config;
     private static readonly string[] Fans = ["自动", "安静", "性能", "狂暴", "关闭"];
+    private static readonly string[] Strategies = ["经典温控", "智能预测（保守）", "智能预测（均衡）", "智能预测（积极）"];
     private static readonly string[] Lights = ["RGB 循环", "RGB 流水", "温度色", "单色", "关闭"];
 
     public ScenesPage(Hub hub)
@@ -63,7 +64,10 @@ public partial class ScenesPage : UserControl
             var info = new StackPanel();
             info.Children.Add(Label((current ? "●  " : "") + p.Name, current ? "Accent" : "Text"));
             string rate = p.Fan is >= 1 and <= 3 ? $" × {p.Speed}%" : "";
-            var detail = Label($"风扇 · {Fans[p.Fan]}{rate}       灯光 · {Lights[p.Light]}", "Muted");
+            string strategy = p.Fan == 0 ? $"       温控 · {Strategies[p.Prediction]}" : "";
+            var detail = Label($"风扇 · {Fans[p.Fan]}{rate}{strategy}       灯光 · {Lights[p.Light]}", "Muted");
+            if (p.Fan == 0 && p.Prediction > 0 && !Forecast.Eligible(p))
+                detail.ToolTip = "已保存预测策略，但曲线包含升温降速档位，实际使用经典温控。";
             detail.Margin = new Thickness(0,4,0,0);
             info.Children.Add(detail);
             row.Children.Add(info);

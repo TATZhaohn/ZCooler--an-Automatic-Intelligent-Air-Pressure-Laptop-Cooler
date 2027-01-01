@@ -131,7 +131,7 @@ public sealed class Store : IAsyncDisposable
         foreach (var p in s.Profiles)
         {
             if (p == null || !Name(p.Name) || !names.Add(p.Name)) throw new InvalidDataException("场景名无效或重复。");
-            if (p.Fan is < 0 or > 4 || p.Light is < 0 or > 4 || p.Speed is < 0 or > 200 || !Color(p.Color)
+            if (p.Prediction is < 0 or > 3 || p.Fan is < 0 or > 4 || p.Light is < 0 or > 4 || p.Speed is < 0 or > 200 || !Color(p.Color)
                 || p.Curve is not { Length: 8 } || p.Curve.Any(i => i is < 0 or > 100))
                 throw new InvalidDataException($"请检查场景「{p.Name}」的风扇、八点曲线或灯光参数。");
         }
@@ -155,9 +155,11 @@ public sealed class Store : IAsyncDisposable
         if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("Profiles", out var profiles)
             || profiles.ValueKind != JsonValueKind.Array || !root.TryGetProperty("Active", out _)
             || !root.TryGetProperty("Rules", out var rules) || rules.ValueKind != JsonValueKind.Array)
-            throw new InvalidDataException("不是 ZCooler 2.0 场景库。");
+            throw new InvalidDataException("不是 ZCooler 2.x 场景库。");
         foreach (var p in profiles.EnumerateArray())
-            CheckFields(p, "Name", "Fan", "Speed", "Curve", "Light", "Color");
+            if(p.ValueKind==JsonValueKind.Object && p.TryGetProperty("Prediction",out _))
+                CheckFields(p,"Name","Fan","Speed","Curve","Light","Color","Prediction");
+            else CheckFields(p, "Name", "Fan", "Speed", "Curve", "Light", "Color");
         foreach (var r in rules.EnumerateArray())
             CheckFields(r, "Profile", "Kind", "Value", "Priority", "Enabled");
     }

@@ -2,7 +2,11 @@ using System;
 
 namespace ZCooler;
 
-public record Sample(DateTime Time, double? Cpu, double? Gpu, double? CpuW, double? GpuW);
+public record Sample(DateTime Time, double? Cpu, double? Gpu, double? CpuW, double? GpuW)
+{
+    public bool AfterIdle {get;init;}
+    public bool ConnectFrom(DateTime previous) => Time>previous && (Time-previous).TotalSeconds <= (AfterIdle?18:4);
+}
 
 /// <summary>输入为同一采样周期数据；只在跨越降档边界时暂时保持上一个档位。</summary>
 public sealed class Thermal
